@@ -24,4 +24,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id in :ids order by p.id")
     List<Product> findAllByIdInForUpdate(@Param("ids") Collection<Long> ids);
+
+    List<Product> findByCommerce_IdAndActiveTrue(Long idCommerce);
+
+    Page<Product> findByCategory_IdAndActiveTrue(Long categoryId, Pageable pageable);
 }
