@@ -1,13 +1,18 @@
 package com.shoploc.shoploccatalogservice.controller;
 
+import com.shoploc.shoploccatalogservice.dto.CreateCommerceRequest;
 import com.shoploc.shoploccatalogservice.dto.PublicCommerceResponse;
 import com.shoploc.shoploccatalogservice.service.CommerceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,6 +46,13 @@ public class CommerceController {
     ) {
         requireCommercant(userId, userRole);
         return service.getMyCommerces(userId);
+    }
+
+    @Operation(summary = "[Interne] Créer un commerce", description = "Appelé par governance-service une fois une demande de validation acceptée.")
+    @ApiResponse(responseCode = "201", description = "Commerce créé")
+    @PostMapping("/internal")
+    public ResponseEntity<PublicCommerceResponse> createCommerce(@Valid @RequestBody CreateCommerceRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createCommerce(request));
     }
 
     private void requireCommercant(String userId, String userRole) {
